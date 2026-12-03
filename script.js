@@ -535,8 +535,11 @@ function renderReviews() {
 
         const comment = document.createElement("p");
         comment.textContent = review.comment;
+        const date = document.createElement("small");
+        date.className = "review-date";
+        date.textContent = review.createdAt ? new Date(review.createdAt).toLocaleDateString() : "Customer review";
 
-        card.append(name, stars, comment);
+        card.append(name, stars, comment, date);
         list.appendChild(card);
     });
 }
@@ -557,7 +560,7 @@ if (reviewForm) {
         }
 
         const reviews = getReviews();
-        reviews.push({ name, rating, comment });
+        reviews.push({ name, rating, comment, createdAt: new Date().toISOString() });
         localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
 
         reviewForm.reset();
