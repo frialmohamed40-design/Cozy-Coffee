@@ -245,7 +245,9 @@ if (cartItemsElement) {
             (sum, item) => sum + item.price * item.quantity,
             0
         );
-        const discount = calculateDiscount(subtotal, getActiveCoupon());
+        const couponDiscount = calculateDiscount(subtotal, getActiveCoupon());
+        const rewards = getRewardsRedemption(Math.max(0, subtotal - couponDiscount));
+        const discount = couponDiscount + rewards.discount;
         const total = Math.max(0, subtotal - discount) + getDeliveryFee();
         const discountElement = document.getElementById("cartDiscount");
         if (discountElement) discountElement.textContent = "-" + formatPrice(discount);
@@ -311,6 +313,25 @@ if (cartItemsElement) {
 }
 
 
+
+const redeemToggle = document.getElementById("redeemPoints");
+if (redeemToggle) {
+    redeemToggle.addEventListener("change", () => {
+        const balance = getLoyaltyPoints();
+        const message = document.getElementById("rewardsMessage");
+        if (redeemToggle.checked && balance < 100) {
+            redeemToggle.checked = false;
+            if (message) message.textContent = "You need at least 100 points before redeeming.";
+        } else if (message) {
+            message.textContent = redeemToggle.checked
+                ? "Your available points will be applied as a discount at checkout."
+                : "Points are saved for a future order.";
+        }
+        if (typeof renderCart === "function") renderCart();
+        updateDeliveryAndTotal();
+    });
+}
+
 // ================= CHECKOUT =================
 
 const paymentDetails = document.getElementById("paymentDetails");
@@ -347,7 +368,9 @@ function updateDeliveryAndTotal() {
     }
     const cart = getCart();
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const discount = calculateDiscount(subtotal, getActiveCoupon());
+    const couponDiscount = calculateDiscount(subtotal, getActiveCoupon());
+    const rewards = getRewardsRedemption(Math.max(0, subtotal - couponDiscount));
+    const discount = couponDiscount + rewards.discount;
     const total = Math.max(0, subtotal - discount) + getDeliveryFee();
     const subtotalElement = document.getElementById("cartSubtotal");
     const discountElement = document.getElementById("cartDiscount");
@@ -400,11 +423,13 @@ if (checkoutButton) {
         const cart = getCart();
         const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
         const appliedCoupon = getActiveCoupon();
-        const discount = calculateDiscount(subtotal, appliedCoupon);
+        const couponDiscount = calculateDiscount(subtotal, appliedCoupon);
+        const rewards = getRewardsRedemption(Math.max(0, subtotal - couponDiscount));
+        const discount = couponDiscount + rewards.discount;
         const deliveryFee = getDeliveryFee();
         const orderTotal = Math.max(0, subtotal - discount) + deliveryFee;
-        const earnedPoints = Math.floor(orderTotal / 10);
-        const newBalance = getLoyaltyPoints() + earnedPoints;
+        const earnedPoints = Math.floor(Math.max(0, subtotal - discount) / 10);
+        const newBalance = getLoyaltyPoints() - rewards.points + earnedPoints;
         const orderNumber = "CC-" + Date.now().toString().slice(-8);
         const orders = getOrders();
         orders.push({
@@ -413,6 +438,8 @@ if (checkoutButton) {
             subtotal,
             discount,
             coupon: appliedCoupon,
+            pointsRedeemed: rewards.points,
+            rewardsDiscount: rewards.discount,
             total: orderTotal,
             deliveryFee,
             customerName,
@@ -603,6 +630,16 @@ function calculateDiscount(subtotal, coupon) {
     return 0;
 }
 
+// Redeem Cozy Rewards: 100 points = EGP 20
+function getRewardsRedemption(subtotal) {
+    const toggle = document.getElementById("redeemPoints");
+    const available = Math.floor(getLoyaltyPoints() / 100) * 100;
+    const maxBySubtotal = Math.floor(Math.max(0, subtotal) / 20) * 100;
+    const points = toggle && toggle.checked ? Math.min(available, maxBySubtotal) : 0;
+    return { points, discount: (points / 100) * 20 };
+}
+
+
 const couponForm = document.getElementById("couponForm");
 if (couponForm) {
     const couponInput = document.getElementById("couponCode");
@@ -633,7 +670,9 @@ if (couponForm) {
             couponMessage.className = "coupon-message error";
         }
 
-        const discount = calculateDiscount(subtotal, getActiveCoupon());
+        const couponDiscount = calculateDiscount(subtotal, getActiveCoupon());
+        const rewards = getRewardsRedemption(Math.max(0, subtotal - couponDiscount));
+        const discount = couponDiscount + rewards.discount;
         const discountElement = document.getElementById("cartDiscount");
         const totalElement = document.getElementById("cartTotal");
         if (discountElement) discountElement.textContent = "-" + formatPrice(discount);
