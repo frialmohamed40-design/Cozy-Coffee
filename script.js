@@ -641,3 +641,86 @@ if (couponForm) {
         updateLoyaltyDisplay(Math.max(0, subtotal - discount));
     });
 }
+
+
+// ================= COZY COFFEE ENHANCEMENTS =================
+const FAVORITES_KEY = "cozyCoffeeFavorites";
+const THEME_KEY = "cozyCoffeeTheme";
+function readFavorites(){ try { const value=JSON.parse(localStorage.getItem(FAVORITES_KEY)); return Array.isArray(value)?value:[]; } catch(e){ return []; } }
+function saveFavorites(items){ localStorage.setItem(FAVORITES_KEY, JSON.stringify(items)); }
+function applyTheme(theme){
+    document.body.classList.toggle("dark-mode", theme === "dark");
+    const toggle=document.getElementById("themeToggle");
+    if(toggle){ toggle.textContent=theme==="dark"?"☀️":"🌙"; toggle.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode"); }
+}
+const header=document.querySelector(".site-header");
+if(header && !document.getElementById("themeToggle")){
+    const toggle=document.createElement("button"); toggle.id="themeToggle"; toggle.className="theme-toggle"; toggle.type="button"; toggle.title="Toggle dark mode"; toggle.addEventListener("click",()=>{ const next=document.body.classList.contains("dark-mode")?"light":"dark"; localStorage.setItem(THEME_KEY,next); applyTheme(next); }); header.appendChild(toggle);
+}
+applyTheme(localStorage.getItem(THEME_KEY)||"light");
+
+// Search, offers and favorites on the menu page
+const menuCards=[...document.querySelectorAll(".menu-grid .coffee-card")];
+if(menuCards.length){
+    const hero=document.querySelector(".page-hero");
+    if(hero){
+        const tools=document.createElement("section"); tools.className="menu-tools section";
+        tools.innerHTML='<div class="menu-tools-inner"><label for="menuSearch">Find your favorite</label><input id="menuSearch" type="search" placeholder="Search coffee, breakfast, juice..." autocomplete="off"><button type="button" class="btn btn-outline" id="favoritesFilter">♡ Show Favorites</button></div><p class="menu-result-count" id="menuResultCount" aria-live="polite"></p>';
+        hero.insertAdjacentElement("afterend",tools);
+        const offer=document.createElement("section"); offer.className="menu-offer"; offer.innerHTML='<div><span>COZY SPECIAL</span><h2>A little treat with every order</h2><p>Use <strong>COZY10</strong> for 10% off, or <strong>COZY15</strong> for 15% off orders over EGP 200.</p><a class="btn" href="cart.html">Shop the offers</a></div>';
+        tools.insertAdjacentElement("afterend",offer);
+    }
+    const search=document.getElementById("menuSearch"), filter=document.getElementById("favoritesFilter"), count=document.getElementById("menuResultCount");
+    let favoritesOnly=false;
+    menuCards.forEach(card=>{
+        const title=card.querySelector("h3")?.textContent.trim()||"";
+        const button=card.querySelector(".add-cart-btn");
+        const id=button?.dataset.id||title.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+        const favorite=document.createElement("button"); favorite.type="button"; favorite.className="favorite-toggle"; favorite.dataset.favoriteId=id; favorite.setAttribute("aria-label","Add "+title+" to favorites"); favorite.textContent=readFavorites().includes(id)?"♥":"♡";
+        favorite.classList.toggle("is-favorite",readFavorites().includes(id));
+        card.appendChild(favorite);
+    });
+    function updateMenu(){
+        const query=(search?.value||"").trim().toLowerCase(); let shown=0; const favorites=readFavorites();
+        menuCards.forEach(card=>{
+            const title=card.querySelector("h3")?.textContent.toLowerCase()||"";
+            const description=card.querySelector(".card-body p")?.textContent.toLowerCase()||"";
+            const button=card.querySelector(".add-cart-btn"); const id=button?.dataset.id||"";
+            const visible=(!query||(title+" "+description).includes(query))&&(!favoritesOnly||favorites.includes(id));
+            card.hidden=!visible; if(visible)shown++;
+            const fav=card.querySelector(".favorite-toggle"); if(fav){fav.textContent=favorites.includes(id)?"♥":"♡";fav.classList.toggle("is-favorite",favorites.includes(id));}
+        });
+        if(count)count.textContent=shown+" menu item"+(shown===1?"":"s")+" found";
+        if(filter){filter.textContent=favoritesOnly?"♡ Show All Items":"♥ Show Favorites";filter.classList.toggle("active-filter",favoritesOnly);}
+    }
+    search?.addEventListener("input",updateMenu);
+    filter?.addEventListener("click",()=>{favoritesOnly=!favoritesOnly;updateMenu();});
+    document.addEventListener("click",event=>{
+        const fav=event.target.closest(".favorite-toggle"); if(!fav)return;
+        const id=fav.dataset.favoriteId; const items=readFavorites(); const next=items.includes(id)?items.filter(x=>x!==id):[...items,id]; saveFavorites(next); updateMenu();
+    });
+    updateMenu();
+}
+
+// Order history and WhatsApp order sharing on the cart page
+const trackingSection=document.getElementById("orderTracking");
+if(trackingSection){
+    const history=document.createElement("section"); history.className="section order-history-section"; history.innerHTML='<div class="section-heading"><p class="eyebrow">YOUR COZY MOMENTS</p><h2>Order History</h2><p>Your recent demo orders saved on this browser.</p></div><div id="orderHistoryList" class="order-history-list"></div>';
+    trackingSection.insertAdjacentElement("afterend",history);
+    const target=document.getElementById("orderHistoryList");
+    let orders=[]; try{orders=JSON.parse(localStorage.getItem("cozyCoffeeOrders"))||[];}catch(e){}
+    if(!orders.length) target.innerHTML='<p class="no-reviews">Your order history will appear here after checkout.</p>';
+    else target.innerHTML=orders.slice().reverse().map(order=>'<article class="history-card"><div><strong>'+escapeTrackingText(order.orderNumber)+'</strong><p>'+new Date(order.createdAt).toLocaleString()+'</p></div><strong>'+formatPrice(order.total)+'</strong><span class="tracking-status">Received</span></article>').join("");
+}
+const cartSummary=document.querySelector(".cart-summary");
+if(cartSummary && !document.getElementById("whatsappOrderBtn")){
+    const share=document.createElement("button"); share.type="button"; share.id="whatsappOrderBtn"; share.className="btn whatsapp-order-btn"; share.textContent="Share Order on WhatsApp";
+    share.addEventListener("click",()=>{
+        const cart=getCart(); if(!cart.length){const msg=document.getElementById("checkoutMessage");if(msg){msg.textContent="Your cart is empty.";msg.className="form-message error";}return;}
+        const lines=cart.map(item=>item.name+" x "+item.quantity+" — "+formatPrice(item.price*item.quantity));
+        const subtotal=cart.reduce((sum,item)=>sum+Number(item.price)*Number(item.quantity),0);
+        const textMessage=["Hello Cozy Coffee! I'd like to order:",...lines,"Subtotal: "+formatPrice(subtotal),"Please contact me to confirm delivery and payment."].join("\n");
+        window.open("https://wa.me/?text="+encodeURIComponent(textMessage),"_blank","noopener");
+    });
+    const checkout=document.getElementById("checkoutBtn"); if(checkout) checkout.insertAdjacentElement("afterend",share);
+}
