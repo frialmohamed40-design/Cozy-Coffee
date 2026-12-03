@@ -1138,3 +1138,7 @@ body.dark-mode .coffee-card,body.dark-mode .history-card{background:#30251f;colo
 body.dark-mode .menu-tools-inner input{background:#30251f;color:var(--text);border-color:#6b5140}
 body.dark-mode .theme-toggle{background:#30251f;color:#f5eddf;border-color:#6b5140}
 @media(max-width:700px){.theme-toggle{margin-left:8px}.menu-tools-inner{align-items:stretch}.menu-tools-inner label{width:100%}.menu-tools-inner .btn{width:100%}.history-card{align-items:flex-start}}
+
+.redeem-points-option{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px;border:1px solid var(--latte);border-radius:6px;cursor:pointer;font-weight:600}
+.redeem-points-option input{width:18px;height:18px;accent-color:var(--brown)}
+#rewardsMessage{font-size:.88rem;margin:8px 0}
