@@ -808,3 +808,16 @@ if(cartSummary && !document.getElementById("whatsappOrderBtn")){
     });
     const checkout=document.getElementById("checkoutBtn"); if(checkout) checkout.insertAdjacentElement("afterend",share);
 }
+
+
+// Apply a promo code passed from the Offers page
+const offerCode = new URLSearchParams(window.location.search).get("coupon");
+if (offerCode && couponForm) {
+    const normalizedOfferCode = offerCode.trim().toUpperCase();
+    const couponInput = document.getElementById("couponCode");
+    if (couponInput && ["COZY10", "COZY15"].includes(normalizedOfferCode)) {
+        couponInput.value = normalizedOfferCode;
+        couponForm.requestSubmit();
+        document.getElementById("couponForm")?.scrollIntoView({behavior:"smooth",block:"center"});
+    }
+}
