@@ -1152,3 +1152,31 @@ body.dark-mode .theme-toggle{background:#30251f;color:#f5eddf;border-color:#6b51
 .history-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
 .history-actions .btn{min-width:130px}
 @media(max-width:520px){.history-card-detailed{grid-template-columns:1fr}.history-total{justify-self:start}.history-actions{display:grid;grid-template-columns:1fr 1fr}.history-actions .btn{min-width:0;padding:10px 8px}}
+
+
+/* Reviews and dedicated offers page */
+.reviews-overview{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:24px auto 30px;padding:20px;background:var(--cream);border:1px solid var(--latte);border-radius:10px;max-width:620px}
+.reviews-overview strong{font-size:2rem;color:var(--brown)}
+.reviews-overview #reviewCount{font-size:.9rem;opacity:.8}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:1050px;margin:0 auto 32px}
+.review-card{padding:22px;background:var(--white);border:1px solid var(--latte);border-radius:10px;box-shadow:0 6px 20px #3824190d}
+.review-card h4{margin:0 0 8px;color:var(--brown)}
+.review-card p{line-height:1.65;margin:12px 0}
+.review-stars{color:#c58b35;letter-spacing:2px}
+.review-date{display:block;opacity:.65;font-size:.8rem;margin-top:12px}
+.review-form{max-width:650px;margin:0 auto;padding:26px;background:var(--white);border:1px solid var(--latte);border-radius:10px;display:grid;gap:10px}
+.review-form input,.review-form select,.review-form textarea{width:100%;padding:12px;border:1px solid var(--latte);border-radius:6px;background:var(--white);color:var(--text);font:inherit}
+.review-form label{font-weight:600}
+.review-form .btn{justify-self:start}
+.review-note{font-size:.82rem;opacity:.7}
+.offers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:1050px;margin:30px auto}
+.offer-card{background:var(--white);border:1px solid var(--latte);border-radius:12px;padding:26px;box-shadow:0 8px 24px #38241910}
+.offer-card .offer-code{display:inline-block;background:var(--cream);color:var(--brown);font-weight:800;letter-spacing:2px;padding:8px 12px;border-radius:5px}
+.offer-card h2{margin:14px 0 8px;color:var(--brown)}
+.offer-card p{line-height:1.6}
+.offer-card .btn{margin-top:12px}
+.offer-terms{font-size:.82rem;opacity:.72}
+.offer-howto{max-width:850px;margin:20px auto 0;padding:24px;background:var(--cream);border-radius:10px}
+body.dark-mode .reviews-overview,body.dark-mode .review-form,body.dark-mode .review-card,body.dark-mode .offer-card,body.dark-mode .offer-howto{background:#30251f;color:var(--text);border-color:#6b5140}
+body.dark-mode .review-form input,body.dark-mode .review-form select,body.dark-mode .review-form textarea{background:#241c18;color:var(--text);border-color:#6b5140}
+@media(max-width:600px){.reviews-overview{gap:8px;padding:16px}.review-form{padding:18px}.offer-card{padding:20px}}
