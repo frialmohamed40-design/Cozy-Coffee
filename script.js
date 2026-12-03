@@ -434,7 +434,7 @@ if (checkoutButton) {
         const orders = getOrders();
         orders.push({
             orderNumber,
-            items: cart.map(item => ({ name: item.name, quantity: item.quantity, price: item.price })),
+            items: cart.map(item => ({ id: item.id, name: item.name, quantity: item.quantity, price: item.price, image: item.image })),
             subtotal,
             discount,
             coupon: appliedCoupon,
@@ -744,15 +744,54 @@ if(menuCards.length){
     updateMenu();
 }
 
-// Order history and WhatsApp order sharing on the cart page
+// Detailed order history with reorder and track actions
 const trackingSection=document.getElementById("orderTracking");
 if(trackingSection){
-    const history=document.createElement("section"); history.className="section order-history-section"; history.innerHTML='<div class="section-heading"><p class="eyebrow">YOUR COZY MOMENTS</p><h2>Order History</h2><p>Your recent demo orders saved on this browser.</p></div><div id="orderHistoryList" class="order-history-list"></div>';
+    const history=document.createElement("section"); history.className="section order-history-section"; history.innerHTML='<div class="section-heading"><p class="eyebrow">YOUR COZY MOMENTS</p><h2>Order History</h2><p>Review previous orders or add the same items to your cart again.</p></div><div id="orderHistoryList" class="order-history-list"></div>';
     trackingSection.insertAdjacentElement("afterend",history);
     const target=document.getElementById("orderHistoryList");
-    let orders=[]; try{orders=JSON.parse(localStorage.getItem("cozyCoffeeOrders"))||[];}catch(e){}
-    if(!orders.length) target.innerHTML='<p class="no-reviews">Your order history will appear here after checkout.</p>';
-    else target.innerHTML=orders.slice().reverse().map(order=>'<article class="history-card"><div><strong>'+escapeTrackingText(order.orderNumber)+'</strong><p>'+new Date(order.createdAt).toLocaleString()+'</p></div><strong>'+formatPrice(order.total)+'</strong><span class="tracking-status">Received</span></article>').join("");
+    const renderOrderHistory=()=>{
+        const orders=getOrders();
+        if(!orders.length){target.innerHTML='<p class="no-reviews">Your order history will appear here after checkout.</p>';return;}
+        target.replaceChildren();
+        orders.slice().reverse().forEach(order=>{
+            const card=document.createElement("article");card.className="history-card history-card-detailed";
+            const heading=document.createElement("div");heading.className="history-card-heading";
+            const title=document.createElement("strong");title.textContent=order.orderNumber;
+            const date=document.createElement("p");date.textContent=new Date(order.createdAt).toLocaleString();
+            heading.append(title,date);
+            const items=document.createElement("ul");items.className="history-items";
+            (order.items||[]).forEach(item=>{const li=document.createElement("li");li.textContent=item.name+" × "+item.quantity;items.appendChild(li);});
+            const total=document.createElement("strong");total.className="history-total";total.textContent=formatPrice(order.total);
+            const status=document.createElement("span");status.className="tracking-status";status.textContent=order.status==="received"?"Order received":order.status;
+            const actions=document.createElement("div");actions.className="history-actions";
+            const track=document.createElement("button");track.type="button";track.className="btn history-track-btn";track.textContent="Track order";track.dataset.trackOrder=order.orderNumber;
+            const reorder=document.createElement("button");reorder.type="button";reorder.className="btn btn-outline history-reorder-btn";reorder.textContent="Order again";reorder.dataset.reorder=order.orderNumber;
+            actions.append(track,reorder);card.append(heading,items,total,status,actions);target.appendChild(card);
+        });
+    };
+    renderOrderHistory();
+    target.addEventListener("click",event=>{
+        const track=event.target.closest("[data-track-order]");
+        const reorder=event.target.closest("[data-reorder]");
+        if(track){
+            const input=document.getElementById("trackingNumber");
+            if(input){input.value=track.dataset.trackOrder;document.getElementById("trackingForm")?.requestSubmit();document.getElementById("trackingResult")?.scrollIntoView({behavior:"smooth",block:"center"});}
+        }
+        if(reorder){
+            const order=getOrders().find(item=>item.orderNumber===reorder.dataset.reorder);
+            if(!order)return;
+            const cart=getCart();
+            (order.items||[]).forEach(item=>{
+                const found=cart.find(entry=>entry.id===(item.id||item.name));
+                if(found)found.quantity+=Number(item.quantity)||1;
+                else cart.push({id:item.id||item.name,name:item.name,price:Number(item.price)||0,image:item.image||"",quantity:Number(item.quantity)||1});
+            });
+            saveCart(cart);
+            reorder.textContent="Added ✓";
+            setTimeout(()=>{window.location.href="cart.html";},450);
+        }
+    });
 }
 const cartSummary=document.querySelector(".cart-summary");
 if(cartSummary && !document.getElementById("whatsappOrderBtn")){
