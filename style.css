@@ -1181,12 +1181,4 @@ body.dark-mode .reviews-overview,body.dark-mode .review-form,body.dark-mode .rev
 body.dark-mode .review-form input,body.dark-mode .review-form select,body.dark-mode .review-form textarea{background:#241c18;color:var(--text);border-color:#6b5140}
 @media(max-width:600px){.reviews-overview{gap:8px;padding:16px}.review-form{padding:18px}.offer-card{padding:20px}}
 
-/* Bilingual interface */
-.language-toggle{margin-inline-start:12px;padding:8px 14px;border:1px solid var(--brown);border-radius:22px;background:transparent;color:var(--brown);font:inherit;font-weight:700;cursor:pointer}
-.language-toggle:hover{background:var(--brown);color:#fff}
-.arabic-language{font-family:Tahoma,Arial,sans-serif}
-.arabic-language .nav-links{direction:rtl}
-.arabic-language .section-heading,.arabic-language .page-hero,.arabic-language .card-body,.arabic-language .offer-card,.arabic-language .review-card{text-align:right}
-.arabic-language input,.arabic-language textarea,.arabic-language select{direction:rtl;text-align:right}
-.arabic-language .history-items{padding-left:0;padding-right:20px}
-@media(max-width:768px){.language-toggle{margin:8px 0}}
+
