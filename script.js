@@ -821,3 +821,14 @@ if (offerCode && couponForm) {
         document.getElementById("couponForm")?.scrollIntoView({behavior:"smooth",block:"center"});
     }
 }
+
+/* English / Arabic language switch */
+(function(){
+ const dict={"Home":"الرئيسية","About":"من نحن","Menu":"القائمة","Contact":"اتصل بنا","Cart 🛒":"السلة 🛒","Offers 🎁":"العروض 🎁","Add to Cart":"أضف إلى السلة","Order History":"سجل الطلبات","Track order":"تتبع الطلب","Order again":"اطلب مرة أخرى","Cozy Offers":"عروض كوزي","Offers Made for You":"عروض مخصصة لك","Use this offer":"استخدم العرض","View my rewards":"شاهد نقاطي","How to use an offer":"كيفية استخدام العرض","Subtotal":"المجموع الفرعي","Delivery":"التوصيل","Total":"الإجمالي","Checkout":"إتمام الطلب","Name":"الاسم","Email":"البريد الإلكتروني","Phone":"رقم الهاتف","Message":"الرسالة","Send Message":"إرسال الرسالة","Write a Review":"اكتب تقييمك","Customer Reviews":"آراء العملاء","Your Name":"اسمك","Your Review":"تقييمك","Desserts":"الحلويات","Drinks":"المشروبات","Breakfast":"الفطار","Sandwiches & Bakery":"السندوتشات والمخبوزات","New & Iced Drinks":"مشروبات جديدة ومثلجة","Search menu...":"ابحث في القائمة...","Share Order on WhatsApp":"شارك الطلب عبر واتساب","Made with love and coffee.":"صُنع بحب وقهوة."};
+ const key="cozyCoffeeLanguage";let lang=localStorage.getItem(key)||"en";
+ const btn=document.getElementById("languageToggle");
+ const walk=(node,toAr)=>{const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);const arr=[];while(w.nextNode())arr.push(w.currentNode);arr.forEach(n=>{let t=n.nodeValue.trim();if(!t)return;if(toAr&&dict[t]){n.__en=t;n.nodeValue=n.nodeValue.replace(t,dict[t]);}else if(!toAr&&n.__en){n.nodeValue=n.nodeValue.replace(t,n.__en);delete n.__en;}else if(!toAr){const pair=Object.entries(dict).find(x=>x[1]===t);if(pair)n.nodeValue=n.nodeValue.replace(t,pair[0]);}});};
+ const apply=()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.body.classList.toggle("arabic-language",lang==="ar");walk(document.body,lang==="ar");if(btn)btn.textContent=lang==="ar"?"English":"العربية";};
+ if(btn)btn.addEventListener("click",()=>{lang=lang==="en"?"ar":"en";localStorage.setItem(key,lang);apply();});
+ apply();
+})();
