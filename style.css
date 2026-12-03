@@ -1142,3 +1142,13 @@ body.dark-mode .theme-toggle{background:#30251f;color:#f5eddf;border-color:#6b51
 .redeem-points-option{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px;border:1px solid var(--latte);border-radius:6px;cursor:pointer;font-weight:600}
 .redeem-points-option input{width:18px;height:18px;accent-color:var(--brown)}
 #rewardsMessage{font-size:.88rem;margin:8px 0}
+
+
+/* Detailed order history */
+.history-card-detailed{display:grid;grid-template-columns:1fr auto;align-items:start;gap:12px 20px}
+.history-card-heading p{font-size:.85rem;opacity:.72;margin-top:5px}
+.history-items{grid-column:1/-1;margin:0;padding-left:20px;line-height:1.8}
+.history-total{justify-self:end;align-self:center}
+.history-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.history-actions .btn{min-width:130px}
+@media(max-width:520px){.history-card-detailed{grid-template-columns:1fr}.history-total{justify-self:start}.history-actions{display:grid;grid-template-columns:1fr 1fr}.history-actions .btn{min-width:0;padding:10px 8px}}
