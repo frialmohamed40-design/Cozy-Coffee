@@ -455,6 +455,9 @@ if (checkoutButton) {
         localStorage.setItem(POINTS_KEY, String(newBalance));
         saveCart([]);
         localStorage.removeItem(COUPON_KEY);
+        if (redeemToggle) redeemToggle.checked = false;
+        const rewardsMessage = document.getElementById("rewardsMessage");
+        if (rewardsMessage) rewardsMessage.textContent = "Points are saved for a future order.";
         if (cartItemsElement) {
             cartItemsElement.innerHTML = '<div class="empty-cart"><h2>Thank you for your order!</h2><p>Your demo order has been placed successfully.</p><a class="btn" href="services.html">Explore the Menu</a></div>';
         }
